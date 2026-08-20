@@ -37,3 +37,21 @@ variable "backend_port" {
   type        = number
   default     = 8080
 }
+
+variable "db_name" {
+  description = "Postgres user for checkout-api"
+  type        = string
+  default     = "freshcart"
+}
+
+variable "db_user" {
+  description = "Postgres user for checkout-api"
+  type        = string
+  default     = "freshcart"
+}
+
+variable "db_password" {
+  description = "Postgres password for checkout-api. "
+  type        = string
+  sensitive   = true
+}

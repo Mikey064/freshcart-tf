@@ -3,3 +3,12 @@ region     = "us-central1"
 zone       = "us-central1-a"
 environment = "dev"
 machine_type = "e2-micro"
+backend_container_image = "us-central1-docker.pkg.dev/freshcart-twotier/freshcart-repo/checkout-api:v1.1"
+backend_port = 8080
+
+# Postgres credentials for `checkout-api`. No default is set in variables.tf on purpose - the
+# values will be stored here and terraform.tfvars is gitignored so they never reach version   
+# control
+db_name = "freshcart"
+db_user = "freshcart"
+db_password = "freshcart"
