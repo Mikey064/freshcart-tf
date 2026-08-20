@@ -1,0 +1,20 @@
+# Terraform working directory
+**/.terraform/
+.terraform/
+
+# Terraform state
+**/*.tfstate
+**/*.tfstate.*
+*.tfstate
+*.tfstate.backup
+
+# Variables files
+**/*.tfvars
+**/terraform.tfvarss
+
+# Keep the dependency lock file
+!.terraform.lock.hcl
+!**/.terraform.lock.hcl
+
+# Terraform crash log
+crash.log
