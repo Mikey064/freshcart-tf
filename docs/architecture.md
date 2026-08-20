@@ -75,26 +75,48 @@ surprises, which is what you want to see on a from-scratch plan.
 
 ## Plan (b): Drift plan
 
-<!-- TODO: after making a manual change in the GCP Console (don't apply it),
-     run `terraform plan -out=plan-drift.tfplan`,
-     `terraform show -no-color plan-drift.tfplan > docs/plan-drift.txt`,
-     and link it here the same way as plan (a). -->
+Full output: [`plan-drift.txt`](plan-drift.txt)
 
-_(pending — drift exercise not yet run)_
+To manufacture drift, the load balancer's health check `check_interval_sec`
+was changed by hand in the GCP Console, from `5` to `10` — a plausible,
+realistic ops action (tuning probe frequency), made with no corresponding
+change to the Terraform config. Running `terraform plan` afterward (without
+touching any `.tf` file) produced:
+
+```
+Plan: 0 to add, 1 to change, 0 to destroy.
+```
+
+A single `~ update in-place` on `module.lb.google_compute_health_check.backend_health_check`,
+proposing to change `check_interval_sec` from `10` back to `5`.
 
 ## Plan (c): Reconciled plan
 
-<!-- TODO: after fixing the .tf config to match (or deliberately override)
-     the drift, run plan again and save it as docs/plan-reconciled.txt. -->
+Full output: [`plan-reconciled.txt`](plan-reconciled.txt)
 
-_(pending)_
+The reconciliation direction chosen here was to **revert**, not adopt: the
+code was left as-is (`check_interval_sec = 5`), and the plan captured in
+step (b) was applied as-is, bringing the real health check back in line with
+what's declared in `modules/lb/main.tf`. Running `terraform plan` again
+afterward came back clean:
+
+```
+No changes. Your infrastructure matches the configuration.
+```
 
 ## What the drift plan showed
 
-<!-- TODO: one paragraph, written after the drift exercise, covering:
-     - what you changed by hand in the console
-     - what `terraform plan` reported as a result (added/changed/destroyed)
-     - what would have happened if someone had blindly run `terraform apply`
-       on that plan without reading it first -->
-
-_(pending)_
+The drift plan is Terraform noticing that someone changed real infrastructure
+outside of it, and proposing to overwrite that change back to whatever the
+`.tf` files declare — Terraform has no way to know whether a manual change
+was a deliberate, informed fix or an accident, so it treats both identically:
+as a deviation from source of truth to be corrected. In this case the manual
+edit was a completely reasonable one (loosening how often GCP probes the
+backend), and if someone on the team had seen that `terraform plan` wanted
+to change something and had run `terraform apply` without reading the diff
+first, that reasonable tuning change would have been silently discarded and
+the health check reset to probe every 5 seconds again — with no record of
+who reverted it or why, since from Terraform's state's perspective nothing
+ever changed. That's the actual risk drift plans exist to catch: not that
+`apply` does something destructive, but that a one-line diff most people
+would skim past can quietly erase someone else's real, working decision.
