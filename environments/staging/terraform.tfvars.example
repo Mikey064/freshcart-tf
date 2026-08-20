@@ -1,0 +1,14 @@
+project_id              = "freshcart-twotier"
+region                  = "us-central1"
+zone                    = "us-central1-a"
+environment             = "staging"
+instance_type           = "e2-small"
+backend_container_image = "us-central1-docker.pkg.dev/freshcart-twotier/freshcart-repo/checkout-api:v1.1"
+backend_port            = 8080
+
+# Postgres credentials for checkout-api. No default is set in variables.tf
+# on purpose - fill these in here, and terraform.tfvars is gitignored so
+# they never reach version control.
+db_name     = "freshcart"
+db_user     = "freshcart"
+db_password = "CHANGE_ME"

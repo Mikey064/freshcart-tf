@@ -57,19 +57,29 @@ range and IAP's SSH range — both enforced by firewall rules scoped to the
 .
 ├── docs/                        # plan outputs + design notes (this file's companions)
 ├── environments/
-│   └── dev/                     # root module: wires network + backend + lb together
-│       ├── backend.tf           # GCS remote state
-│       ├── main.tf              # the three module calls
-│       ├── variables.tf
-│       ├── outputs.tf
-│       ├── providers.tf
-│       ├── versions.tf
-│       └── terraform.tfvars.example
+│   ├── dev/                     # root module: wires network + backend + lb together
+│   │   ├── backend.tf           # GCS remote state
+│   │   ├── main.tf              # the three module calls
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   ├── providers.tf
+│   │   ├── versions.tf
+│   │   └── terraform.tfvars.example
+│   └── staging/                 # same three modules, different tfvars - see below
 └── modules/
     ├── network/                 # VPC, subnets, Cloud Router, Cloud NAT
     ├── backend/                 # firewall rules, VM, startup script, UMIG
     └── lb/                      # static IP, health check, backend service, URL map, proxy, forwarding rule
 ```
+
+## Multiple environments
+
+`environments/staging/` calls the exact same three modules as `dev` — no
+module code differs between them. Only the inputs change: a separate state
+prefix in the same GCS bucket (`env/staging` vs `env/dev`), its own VPC and
+CIDR range, and a larger instance type (`e2-small` vs `e2-micro`) to show a
+real size difference. See [`docs/architecture.md`](docs/architecture.md#stretch-goal-a-second-environment-staging)
+for the dev/staging plan comparison.
 
 ## Why these module boundaries
 

@@ -120,3 +120,29 @@ who reverted it or why, since from Terraform's state's perspective nothing
 ever changed. That's the actual risk drift plans exist to catch: not that
 `apply` does something destructive, but that a one-line diff most people
 would skim past can quietly erase someone else's real, working decision.
+
+## Stretch goal: a second environment (staging)
+
+Full output: [`plan-staging.txt`](plan-staging.txt)
+
+Adding `staging` required **zero changes to any module** — `modules/network`,
+`modules/backend`, and `modules/lb` are unchanged from what `dev` uses. The
+only new thing is `environments/staging/`, a second root config that calls
+the same three modules with different inputs:
+
+| | `dev` | `staging` |
+|---|---|---|
+| State | `env/dev` prefix, same GCS bucket | `env/staging` prefix, same bucket |
+| VPC | `freshcart-dev-vpc`, `10.0.x.x` | `freshcart-staging-vpc`, `10.1.x.x` |
+| Instance | `e2-micro` | `e2-small` |
+
+Plan (a) for `dev` and the staging plan both show **15 to add, 0 to change,
+0 to destroy** — same resource count, same shape, because it's the same
+three modules being called twice. The differences that actually show up in
+the diff are exactly the ones that should: `machine_type = "e2-small"` vs
+`"e2-micro"`, `staging-*` names instead of `dev-*`, and `10.1.x.x` subnets
+instead of `10.0.x.x`. Everything structural — the firewall rules, the
+health check path, the load balancer chain — is identical, because it's
+generated from the same module code both times. That's the actual payoff of
+the module split from earlier in this doc: a second environment is a new
+`terraform.tfvars`, not new Terraform.
