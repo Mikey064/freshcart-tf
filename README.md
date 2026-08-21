@@ -158,5 +158,5 @@ reconciled), and the drift-scenario writeup.
 
 ## Blog post
 
-<!-- TODO: add the public URL once published -->
-_(link pending)_
+["Codifying FreshCart: Building a Reproducible Two-Tier GCP Architecture with Terraform"](https://michaelokpu.medium.com/codifying-freshcart-building-a-reproducible-two-tier-gcp-architecture-with-terraform-e4370a4c04cb)
+
