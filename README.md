@@ -1,4 +1,4 @@
-# freshcart-tf
+# FreshCart
 
 Terraform recreation of the FreshCart two-tier architecture on Google Cloud —
 Week 5 capstone. This project takes the infrastructure that was built by hand
